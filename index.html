@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تحدي عيد الأضحى - لعبة فريقين</title>
+    <style>
+:root {
+  --ink: #19211f;
+  --muted: #5f6f6a;
+  --paper: #fffdf6;
+  --panel: rgba(255, 255, 255, 0.88);
+  --line: rgba(25, 33, 31, 0.12);
+  --green: #13795b;
+  --green-dark: #0b4b39;
+  --gold: #d79b26;
+  --rose: #d85c70;
+  --blue: #2e6f9e;
+  --shadow: 0 24px 70px rgba(22, 31, 29, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(215, 155, 38, 0.24), transparent 28rem),
+    radial-gradient(circle at 82% 18%, rgba(19, 121, 91, 0.18), transparent 24rem),
+    linear-gradient(145deg, #fff7df 0%, #eef8f2 52%, #f8edf0 100%);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: var(--green);
+  cursor: pointer;
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+button:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.7);
+  opacity: 0.58;
+  transform: none;
+}
+
+.app {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 42px;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0 18px;
+}
+
+.kicker,
+.question-meta {
+  margin: 0 0 8px;
+  color: var(--green-dark);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 8px;
+  font-size: clamp(2.2rem, 6vw, 5.2rem);
+  line-height: 0.95;
+}
+
+.subtitle {
+  max-width: 620px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.brand-credit {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.brand-credit a,
+.store-link {
+  color: var(--green-dark);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.brand-credit a:hover,
+.store-link:hover {
+  text-decoration: underline;
+}
+
+.round-card,
+.team-card,
+.panel,
+.question-dialog,
+.rules-dialog {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+
+.round-card {
+  display: grid;
+  place-items: center;
+  min-width: 122px;
+  min-height: 110px;
+}
+
+.round-card span,
+.team-card label,
+.timer span,
+.best-score span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.round-card strong,
+.timer strong,
+.best-score strong {
+  font-size: 2.8rem;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 12px 0 18px;
+}
+
+.team-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 18px;
+}
+
+.team-card input {
+  grid-column: 1;
+  width: 100%;
+  border: 0;
+  border-bottom: 2px solid rgba(25, 33, 31, 0.18);
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.team-card strong {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  min-width: 110px;
+  text-align: center;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.team-a {
+  border-top: 5px solid var(--green);
+}
+
+.team-b {
+  border-top: 5px solid var(--rose);
+}
+
+.game-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 18px;
+}
+
+.panel {
+  padding: 18px;
+}
+
+.controls {
+  align-self: start;
+  display: grid;
+  gap: 14px;
+}
+
+.store-link {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid rgba(19, 121, 91, 0.2);
+  border-radius: 8px;
+  background: #eef8f2;
+  text-align: center;
+}
+
+.protection-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(215, 155, 38, 0.22), transparent 24rem),
+    rgba(13, 20, 18, 0.84);
+  backdrop-filter: blur(12px);
+}
+
+.protection-card {
+  width: min(520px, 100%);
+  padding: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.protection-card h2 {
+  margin-bottom: 10px;
+  color: var(--green-dark);
+  font-size: clamp(1.5rem, 6vw, 2.4rem);
+}
+
+.protection-card p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.protection-card a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  margin-top: 18px;
+  border-radius: 8px;
+  color: white;
+  background: var(--green);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.timer,
+.best-score {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border-radius: 8px;
+  background: #f9f3df;
+}
+
+.control-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.control-row button:nth-child(2),
+#showRules {
+  background: var(--blue);
+}
+
+.sound-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.sound-toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.category {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.category-title {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: 10px;
+  border-radius: 8px;
+  color: white;
+  background: var(--green-dark);
+  text-align: center;
+  font-weight: 800;
+}
+
+.question-tile {
+  min-height: 92px;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid rgba(25, 33, 31, 0.12);
+  box-shadow: 0 12px 28px rgba(22, 31, 29, 0.09);
+}
+
+.question-tile strong {
+  display: block;
+  color: var(--gold);
+  font-size: 1.8rem;
+}
+
+.question-tile span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.question-tile.used {
+  color: rgba(25, 33, 31, 0.45);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+}
+
+dialog {
+  width: min(720px, calc(100% - 28px));
+  border: 0;
+  padding: 0;
+}
+
+dialog::backdrop {
+  background: rgba(15, 22, 20, 0.52);
+  backdrop-filter: blur(4px);
+}
+
+.question-dialog,
+.rules-dialog {
+  padding: 26px;
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  min-height: 40px;
+  background: #1f2b28;
+  font-size: 1.5rem;
+}
+
+.question-dialog h2 {
+  margin: 14px 0 18px;
+  padding-inline-start: 26px;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  line-height: 1.25;
+}
+
+.answer-toggle {
+  width: 100%;
+  margin-bottom: 14px;
+  background: var(--gold);
+}
+
+.answer {
+  display: none;
+  min-height: 72px;
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #f4faee;
+  color: var(--green-dark);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.answer.visible {
+  display: block;
+}
+
+.award-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.award.team-b {
+  background: var(--rose);
+}
+
+.rules-dialog ul {
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+@media (max-width: 920px) {
+  .hero,
+  .teams,
+  .game-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    display: grid;
+  }
+
+  .round-card {
+    min-height: 88px;
+  }
+
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .app {
+    width: min(100% - 20px, 1180px);
+    padding-top: 14px;
+  }
+
+  .teams {
+    gap: 10px;
+  }
+
+  .team-card {
+    grid-template-columns: 1fr;
+  }
+
+  .team-card strong {
+    grid-row: auto;
+    grid-column: auto;
+    min-width: 0;
+    text-align: start;
+    font-size: 3rem;
+  }
+
+  .board,
+  .award-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div>
+          <p class="kicker">لعبة أسئلة تفاعلية لفريقين</p>
+          <h1>تحدي عيد الأضحى</h1>
+          <p class="subtitle">اختاروا الفئة، اكشفوا السؤال، ثم امنحوا النقاط للفريق الأسرع.</p>
+          <p class="brand-credit">
+            صنع بواسطة
+            <a href="https://dopamine-digitals.com/" target="_blank" rel="noopener">Dopamine Digital</a>
+          </p>
+        </div>
+        <div class="round-card" aria-live="polite">
+          <span>الجولة</span>
+          <strong id="roundNumber">1</strong>
+        </div>
+      </header>
+
+      <section class="teams" aria-label="الفريقان">
+        <article class="team-card team-a">
+          <label for="teamAName">الفريق الأول</label>
+          <input id="teamAName" value="فريق منى" maxlength="18" />
+          <strong id="teamAScore">0</strong>
+        </article>
+        <article class="team-card team-b">
+          <label for="teamBName">الفريق الثاني</label>
+          <input id="teamBName" value="فريق عرفات" maxlength="18" />
+          <strong id="teamBScore">0</strong>
+        </article>
+      </section>
+
+      <section class="game-shell">
+        <aside class="panel controls">
+          <a class="store-link" href="https://dopamine-digitals.com/" target="_blank" rel="noopener">
+            زيارة متجر Dopamine Digital
+          </a>
+          <div class="timer">
+            <span>المؤقت</span>
+            <strong id="timer">30</strong>
+          </div>
+          <div class="control-row">
+            <button id="startTimer" type="button">ابدأ المؤقت</button>
+            <button id="pauseTimer" type="button">إيقاف</button>
+          </div>
+          <div class="control-row">
+            <button id="resetBoard" type="button">جولة جديدة</button>
+            <button id="showRules" type="button">القواعد</button>
+          </div>
+          <div class="sound-toggle">
+            <input id="soundToggle" type="checkbox" checked />
+            <label for="soundToggle">مؤثرات صوتية</label>
+          </div>
+          <div class="best-score">
+            <span>أعلى مجموع</span>
+            <strong id="bestScore">0</strong>
+          </div>
+        </aside>
+
+        <section class="board" id="board" aria-label="لوحة الأسئلة"></section>
+      </section>
+    </main>
+
+    <dialog id="questionDialog" class="question-dialog">
+      <form method="dialog">
+        <button class="close" value="close" aria-label="إغلاق">×</button>
+      </form>
+      <p class="question-meta" id="questionMeta"></p>
+      <h2 id="questionText"></h2>
+      <button class="answer-toggle" id="revealAnswer" type="button">اكشف الإجابة</button>
+      <p class="answer" id="answerText"></p>
+      <div class="award-row">
+        <button class="award team-a" id="awardA" type="button">نقاط للفريق الأول</button>
+        <button class="award team-b" id="awardB" type="button">نقاط للفريق الثاني</button>
+      </div>
+    </dialog>
+
+    <dialog id="rulesDialog" class="rules-dialog">
+      <form method="dialog">
+        <button class="close" value="close" aria-label="إغلاق">×</button>
+      </form>
+      <h2>قواعد اللعبة</h2>
+      <p>قسّموا اللاعبين إلى فريقين. يختار الفريق فئة وسؤالاً، ويجيب قبل انتهاء المؤقت.</p>
+      <ul>
+        <li>الإجابة الصحيحة تمنح قيمة السؤال للفريق.</li>
+        <li>إذا أخطأ الفريق، يمكن للفريق الآخر سرقة النقاط.</li>
+        <li>تنتهي الجولة عند فتح كل الأسئلة، والفائز صاحب أعلى نقاط.</li>
+      </ul>
+    </dialog>
+
+    <script>
+const DD_PROTECTION = {
+  storeUrl: "https://dopamine-digitals.com/",
+  accessParam: "dd_access",
+  accessCode: "dopamine-eid-2026",
+  storageKey: "dopamineDigitalEidAccess",
+  allowedHosts: [
+    "dopamine-digitals.com",
+    "www.dopamine-digitals.com",
+    "dopaminedigital.github.io"
+  ]
+};
+
+function isLocalPreview() {
+  return ["", "localhost", "127.0.0.1"].includes(window.location.hostname);
+}
+
+function cleanAccessCodeFromUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete(DD_PROTECTION.accessParam);
+  window.history.replaceState({}, document.title, url.toString());
+}
+
+function unlockGame() {
+  window.localStorage.setItem(DD_PROTECTION.storageKey, "unlocked");
+  window.DD_GAME_UNLOCKED = true;
+}
+
+function hasStoredAccess() {
+  return window.localStorage.getItem(DD_PROTECTION.storageKey) === "unlocked";
+}
+
+function hasValidPurchaseAccess() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get(DD_PROTECTION.accessParam) === DD_PROTECTION.accessCode;
+}
+
+function isAllowedStoreHost() {
+  return DD_PROTECTION.allowedHosts.includes(window.location.hostname);
+}
+
+function showProtectionLock() {
+  window.DD_GAME_UNLOCKED = false;
+
+  const lock = document.createElement("div");
+  lock.className = "protection-lock";
+  lock.innerHTML = `
+    <section class="protection-card" aria-label="حماية اللعبة">
+      <h2>هذه اللعبة محمية</h2>
+      <p>
+        لا يمكن فتح هذه النسخة من رابط مباشر. للحصول على الوصول، يرجى شراء اللعبة
+        من متجر Dopamine Digital.
+      </p>
+      <a href="${DD_PROTECTION.storeUrl}" target="_blank" rel="noopener">الشراء من المتجر</a>
+    </section>
+  `;
+  document.body.append(lock);
+}
+
+(function protectGame() {
+  if (isLocalPreview()) {
+    window.DD_GAME_UNLOCKED = true;
+    return;
+  }
+
+  if (hasValidPurchaseAccess()) {
+    unlockGame();
+    cleanAccessCodeFromUrl();
+    return;
+  }
+
+  if (isAllowedStoreHost() && hasStoredAccess()) {
+    window.DD_GAME_UNLOCKED = true;
+    return;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showProtectionLock, { once: true });
+  } else {
+    showProtectionLock();
+  }
+})();
+
+    </script>
+    <script>
+const questionBank = [
+  {
+    category: "مناسك الحج",
+    questions: [
+      {
+        points: 100,
+        text: "ما اسم اليوم التاسع من ذي الحجة؟",
+        answer: "يوم عرفة."
+      },
+      {
+        points: 200,
+        text: "ما المقصود بالطواف حول الكعبة؟",
+        answer: "الدوران حول الكعبة سبعة أشواط تعبداً لله."
+      },
+      {
+        points: 300,
+        text: "أين يبيت الحجاج ليلة عيد الأضحى بعد الوقوف بعرفة؟",
+        answer: "في مزدلفة."
+      }
+    ]
+  },
+  {
+    category: "عيد الأضحى",
+    questions: [
+      {
+        points: 100,
+        text: "متى يبدأ عيد الأضحى في التقويم الهجري؟",
+        answer: "في اليوم العاشر من شهر ذي الحجة."
+      },
+      {
+        points: 200,
+        text: "كم عدد أيام عيد الأضحى مع أيام التشريق؟",
+        answer: "أربعة أيام."
+      },
+      {
+        points: 300,
+        text: "ما العبارة التي يهنئ بها الناس بعضهم في العيد؟",
+        answer: "تقبل الله منا ومنكم، أو كل عام وأنتم بخير."
+      }
+    ]
+  },
+  {
+    category: "معلومات سريعة",
+    questions: [
+      {
+        points: 100,
+        text: "ما اسم الشهر الذي يأتي فيه عيد الأضحى؟",
+        answer: "ذو الحجة."
+      },
+      {
+        points: 200,
+        text: "ما اسم الصلاة التي تؤدى صباح العيد؟",
+        answer: "صلاة العيد."
+      },
+      {
+        points: 300,
+        text: "ما اسم الأيام الثلاثة بعد يوم النحر؟",
+        answer: "أيام التشريق."
+      }
+    ]
+  },
+  {
+    category: "تحديات مرحة",
+    questions: [
+      {
+        points: 100,
+        text: "اذكروا ثلاثة أكلات مشهورة في العيد خلال عشر ثوان.",
+        answer: "أي ثلاث إجابات مناسبة تقبل، مثل الكبسة، المندي، المعمول."
+      },
+      {
+        points: 200,
+        text: "مثلوا فرحة استقبال ضيوف العيد بدون كلام.",
+        answer: "يمنح الحكم النقاط للأداء الأوضح والأسرع."
+      },
+      {
+        points: 300,
+        text: "كوّنوا جملة تهنئة بالعيد من خمس كلمات فقط.",
+        answer: "أي جملة صحيحة ومبهجة من خمس كلمات تقبل."
+      }
+    ]
+  }
+];
+
+const state = {
+  scores: { a: 0, b: 0 },
+  round: 1,
+  selected: null,
+  remainingTime: 30,
+  timerId: null,
+  usedQuestions: new Set()
+};
+
+const board = document.querySelector("#board");
+const timer = document.querySelector("#timer");
+const teamAScore = document.querySelector("#teamAScore");
+const teamBScore = document.querySelector("#teamBScore");
+const teamAName = document.querySelector("#teamAName");
+const teamBName = document.querySelector("#teamBName");
+const roundNumber = document.querySelector("#roundNumber");
+const bestScore = document.querySelector("#bestScore");
+const questionDialog = document.querySelector("#questionDialog");
+const rulesDialog = document.querySelector("#rulesDialog");
+const questionMeta = document.querySelector("#questionMeta");
+const questionText = document.querySelector("#questionText");
+const answerText = document.querySelector("#answerText");
+const revealAnswer = document.querySelector("#revealAnswer");
+const awardA = document.querySelector("#awardA");
+const awardB = document.querySelector("#awardB");
+const soundToggle = document.querySelector("#soundToggle");
+
+function renderBoard() {
+  board.innerHTML = "";
+
+  questionBank.forEach((group, categoryIndex) => {
+    const column = document.createElement("section");
+    column.className = "category";
+
+    const title = document.createElement("div");
+    title.className = "category-title";
+    title.textContent = group.category;
+    column.append(title);
+
+    group.questions.forEach((question, questionIndex) => {
+      const id = `${categoryIndex}-${questionIndex}`;
+      const tile = document.createElement("button");
+      tile.className = "question-tile";
+      tile.type = "button";
+      tile.disabled = state.usedQuestions.has(id);
+      tile.dataset.id = id;
+      tile.innerHTML = `<strong>${question.points}</strong><span>${group.category}</span>`;
+      tile.addEventListener("click", () => openQuestion(categoryIndex, questionIndex));
+      if (state.usedQuestions.has(id)) {
+        tile.classList.add("used");
+        tile.innerHTML = "<strong>✓</strong><span>تم السؤال</span>";
+      }
+      column.append(tile);
+    });
+
+    board.append(column);
+  });
+}
+
+function openQuestion(categoryIndex, questionIndex) {
+  const question = questionBank[categoryIndex].questions[questionIndex];
+  state.selected = {
+    categoryIndex,
+    questionIndex,
+    id: `${categoryIndex}-${questionIndex}`,
+    question
+  };
+
+  resetTimer(30);
+  answerText.classList.remove("visible");
+  revealAnswer.disabled = false;
+  questionMeta.textContent = `${questionBank[categoryIndex].category} | ${question.points} نقطة`;
+  questionText.textContent = question.text;
+  answerText.textContent = question.answer;
+  updateAwardButtons();
+  questionDialog.showModal();
+  playTone(660, 0.08);
+}
+
+function award(team) {
+  if (!state.selected || state.usedQuestions.has(state.selected.id)) return;
+
+  state.scores[team] += state.selected.question.points;
+  state.usedQuestions.add(state.selected.id);
+  stopTimer();
+  updateScores();
+  saveBestScore();
+  renderBoard();
+  questionDialog.close();
+  playTone(team === "a" ? 740 : 560, 0.12);
+
+  if (state.usedQuestions.size === totalQuestions()) {
+    finishRound();
+  }
+}
+
+function updateScores() {
+  teamAScore.textContent = state.scores.a;
+  teamBScore.textContent = state.scores.b;
+  roundNumber.textContent = state.round;
+  updateAwardButtons();
+}
+
+function updateAwardButtons() {
+  awardA.textContent = `نقاط لـ ${teamAName.value || "الفريق الأول"}`;
+  awardB.textContent = `نقاط لـ ${teamBName.value || "الفريق الثاني"}`;
+}
+
+function resetTimer(seconds) {
+  stopTimer();
+  state.remainingTime = seconds;
+  timer.textContent = state.remainingTime;
+}
+
+function startTimer() {
+  if (state.timerId) return;
+
+  state.timerId = window.setInterval(() => {
+    state.remainingTime -= 1;
+    timer.textContent = state.remainingTime;
+
+    if (state.remainingTime <= 5 && state.remainingTime > 0) {
+      playTone(380, 0.04);
+    }
+
+    if (state.remainingTime <= 0) {
+      stopTimer();
+      playTone(180, 0.2);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  window.clearInterval(state.timerId);
+  state.timerId = null;
+}
+
+function finishRound() {
+  const winner =
+    state.scores.a === state.scores.b
+      ? "تعادل جميل"
+      : state.scores.a > state.scores.b
+        ? `${teamAName.value || "الفريق الأول"} فاز`
+        : `${teamBName.value || "الفريق الثاني"} فاز`;
+  window.setTimeout(() => {
+    alert(`انتهت الجولة! ${winner}.`);
+  }, 150);
+}
+
+function totalQuestions() {
+  return questionBank.reduce((sum, group) => sum + group.questions.length, 0);
+}
+
+function saveBestScore() {
+  const currentTotal = state.scores.a + state.scores.b;
+  const saved = Number(localStorage.getItem("eidQuizBest") || 0);
+  if (currentTotal > saved) {
+    localStorage.setItem("eidQuizBest", String(currentTotal));
+  }
+  bestScore.textContent = localStorage.getItem("eidQuizBest") || "0";
+}
+
+function newRound() {
+  state.round += 1;
+  state.scores = { a: 0, b: 0 };
+  state.usedQuestions.clear();
+  state.selected = null;
+  resetTimer(30);
+  updateScores();
+  renderBoard();
+}
+
+function playTone(frequency, duration) {
+  if (!soundToggle.checked) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+
+  const context = new AudioContext();
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+
+  oscillator.frequency.value = frequency;
+  oscillator.type = "sine";
+  gain.gain.setValueAtTime(0.06, context.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start();
+  oscillator.stop(context.currentTime + duration);
+}
+
+document.querySelector("#startTimer").addEventListener("click", startTimer);
+document.querySelector("#pauseTimer").addEventListener("click", stopTimer);
+document.querySelector("#resetBoard").addEventListener("click", newRound);
+document.querySelector("#showRules").addEventListener("click", () => rulesDialog.showModal());
+revealAnswer.addEventListener("click", () => {
+  answerText.classList.add("visible");
+  revealAnswer.disabled = true;
+  playTone(520, 0.1);
+});
+awardA.addEventListener("click", () => award("a"));
+awardB.addEventListener("click", () => award("b"));
+teamAName.addEventListener("input", updateAwardButtons);
+teamBName.addEventListener("input", updateAwardButtons);
+questionDialog.addEventListener("close", stopTimer);
+
+bestScore.textContent = localStorage.getItem("eidQuizBest") || "0";
+renderBoard();
+updateScores();
+
+    </script>
+  </body>
+</html>
